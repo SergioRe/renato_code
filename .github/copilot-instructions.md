@@ -1,0 +1,9 @@
+- [x] Verify that the copilot-instructions.md file in the .github directory is created.
+- [x] Clarify Project Requirements (Nuxt 3 + Vue 3 + Pinia + Nitro + TypeScript, página personal).
+- [x] Scaffold the Project (creado en `.`).
+- [x] Customize the Project (secciones personales implementadas).
+- [x] Install Required Extensions (sin extensiones requeridas por setup info).
+- [x] Compile the Project (build exitoso con `npm run build`).
+- [x] Create and Run Task (omitido: scripts de npm ya cubren dev/build/preview).
+- [ ] Launch the Project (pendiente confirmación del usuario para modo debug).
+- [x] Ensure Documentation is Complete (README y este archivo actualizados, sin comentarios HTML).

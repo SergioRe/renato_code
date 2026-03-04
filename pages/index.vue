@@ -1,0 +1,424 @@
+<script setup lang="ts">
+const portfolio = usePortfolioStore()
+
+const menuItems = [
+  { label: 'Inicio', id: 'inicio' },
+  { label: 'Conóceme', id: 'conoceme' },
+  { label: 'Contacto', id: 'contacto' },
+  { label: 'Formación académica', id: 'estudios' },
+  { label: 'Experiencia laboral', id: 'trabajos' },
+  { label: 'Certificaciones', id: 'certificaciones' }
+]
+
+const logoText = computed(() => {
+  const parts = portfolio.personalInfo.fullName.trim().split(/\s+/)
+  return parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('')
+})
+
+const pagePrompt =
+  'Crea una página personal con Nuxt 3 + Vue 3 + Pinia + Nitro + TypeScript para mostrar perfil, estudios, experiencia, certificaciones y contacto.'
+
+const githubRepositoryUrl = computed(() => {
+  return (
+    portfolio.contact.find((item) => item.label.toLowerCase() === 'github')?.href ??
+    'https://github.com/tu-usuario/tu-repositorio'
+  )
+})
+
+const isMobileMenuOpen = ref(false)
+
+const scrollToSection = (id: string) => {
+  if (id === 'inicio') {
+    window.history.replaceState(null, '', '#inicio')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+
+  const section = document.getElementById(id)
+  if (!section) {
+    return
+  }
+
+  const header = document.querySelector('header')
+  const headerOffset = header instanceof HTMLElement ? header.offsetHeight + 12 : 96
+  const targetY = window.scrollY + section.getBoundingClientRect().top - headerOffset
+
+  window.history.replaceState(null, '', `#${id}`)
+  window.scrollTo({ top: Math.max(targetY, 0), behavior: 'smooth' })
+}
+
+const isIconUrl = (icon: string) => /^https?:\/\//i.test(icon)
+
+const certificationPalette: Record<string, { bg: string; border: string; text: string }> = {
+  certiprof: { bg: '#eef6ff', border: '#b6d4fe', text: '#1f4f9b' },
+  github: { bg: '#f3f4f6', border: '#d1d5db', text: '#111827' },
+  'universidad nacional de ingeniería': { bg: '#fff5e6', border: '#ffd8a8', text: '#9a5700' },
+  scrumstudy: { bg: '#ecfeff', border: '#a5f3fc', text: '#155e75' },
+  cibertec: { bg: '#fff1f2', border: '#fecdd3', text: '#9f1239' },
+  w3schools: { bg: '#ecfdf3', border: '#a7f3d0', text: '#166534' }
+}
+
+const getCertificationCardStyle = (issuer: string) => {
+  const key = issuer.toLowerCase()
+  const style = certificationPalette[key] ?? { bg: '#f8f9fa', border: '#d9dde2', text: '#343a40' }
+
+  return {
+    '--cert-bg': style.bg,
+    '--cert-border': style.border,
+    '--cert-text': style.text
+  }
+}
+</script>
+
+<template>
+    <main class="tech-page min-vh-100">
+        <header class="main-header tech-header border-bottom">
+            <div class="container py-2">
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+                <a href="#inicio" class="text-decoration-none text-body d-flex align-items-center gap-2">
+                    <span class="logo rounded-circle d-inline-flex align-items-center justify-content-center fw-bold">
+                    {{ logoText }}
+                    </span>
+                    <span class="d-flex flex-column lh-sm">
+                    <span class="fw-semibold">{{ portfolio.personalInfo.fullName }}</span>
+                    <small class="text-body-secondary">{{ portfolio.personalInfo.title }}</small>
+                    </span>
+                </a>
+
+                <button
+                  class="btn btn-outline-dark d-md-none"
+                    type="button"
+                    :aria-expanded="isMobileMenuOpen"
+                    aria-controls="main-nav"
+                    :aria-label="isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'"
+                    @click="isMobileMenuOpen = !isMobileMenuOpen">
+                    {{ isMobileMenuOpen ? 'Cerrar' : 'Menú' }}
+                </button>
+
+                <nav aria-label="Navegación principal" class="d-none d-md-flex flex-wrap gap-2">
+                    <a
+                    v-for="item in menuItems"
+                    :key="`desktop-${item.id}`"
+                    :href="`#${item.id}`"
+                    class="btn btn-outline-dark"
+                    @click.prevent="scrollToSection(item.id)">
+                    {{ item.label }}
+                    </a>
+                </nav>
+                </div>
+
+                <nav id="main-nav" aria-label="Navegación principal" class="d-grid gap-2 mt-3 d-md-none"
+                v-if="isMobileMenuOpen">
+                    <a
+                        v-for="item in menuItems"
+                        :key="`menu-${item.id}`"
+                        :href="`#${item.id}`"
+                      class="btn btn-outline-dark text-start"
+                        @click.prevent="scrollToSection(item.id)">
+                        {{ item.label }}
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <div class="container py-4 py-md-5">
+            <section id="inicio" class="section-offset">
+                  <div class="card shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <p class="text-uppercase small text-body-secondary mb-2">Inicio</p>
+                        <h1 class="display-6 fw-bold mb-2">{{ portfolio.personalInfo.fullName }}</h1>
+                        <p class="fs-5 text-body-secondary mb-3">{{ portfolio.personalInfo.title }}</p>
+                        <p class="mb-4">{{ portfolio.personalInfo.summary }}</p>
+                        <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-dark" href="#conoceme" @click.prevent="scrollToSection('conoceme')">Conóceme</a>
+                        <a class="btn btn-outline-dark" href="#contacto" @click.prevent="scrollToSection('contacto')">Contacto</a>
+                        </div>
+                        <div class="prompt-box mt-4">
+                            <p class="mb-2"><strong>Prompt de esta página:</strong> {{ pagePrompt }}</p>
+                            <p class="mb-0">
+                              <strong>GitHub repositorio:</strong>
+                              <a :href="githubRepositoryUrl" target="_blank" rel="noopener noreferrer">{{ githubRepositoryUrl }}</a>
+                            </p>
+                        </div>
+                    </div>
+                  </div>
+            </section>
+
+            <section id="conoceme" class="section-offset mt-4 mt-md-5 conoceme-section">
+                <h2 class="h3 mb-3">Conóceme</h2>
+                    <p class="about-item mb-3">
+                    Además de mi formación como ingeniero y mi experiencia liderando proyectos tecnológicos, me considero una persona disciplinada, orientada a resultados y con una fuerte motivación por aprender cada día.
+                    </p>
+                    <p class="about-item mb-3">
+                    En mi vida personal disfruto del deporte, en especial del fútbol. Soy hincha del Real Madrid y, además, me gusta compartir momentos en familia haciendo parrillas los domingos.
+                    </p>
+                    <p class="about-item mb-0">
+                    Me identifico con valores como la constancia, el compromiso y la mejora continua. También asesoro en tesis, resolviendo dudas, apoyando en la documentación y orientando en el desarrollo del sistema o solución tecnológica requerida.
+                    </p>
+            </section>
+
+            <section id="contacto" class="section-offset mt-4 mt-md-5">
+                <h2 class="h3 mb-3">Contacto</h2>
+                <div class="row g-3">
+                    <div v-for="item in portfolio.contact" :key="item.label" class="col-12 col-md-6 col-lg-4">
+                        <article class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h3 class="h6 mb-2">{{ item.label }}</h3>
+                                <a :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.value }}</a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="estudios" class="section-offset mt-4 mt-md-5">
+                <h2 class="h3 mb-3">Formación académica</h2>
+                <article v-for="item in portfolio.education" :key="item.title" class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h3 class="h5 mb-1">{{ item.title }}</h3>
+                    <p class="text-body-secondary mb-2">{{ item.institution }} • {{ item.period }}</p>
+                    <p class="mb-0">{{ item.description }}</p>
+                </div>
+                </article>
+            </section>
+
+            <section id="trabajos" class="section-offset mt-4 mt-md-5">
+                <h2 class="h3 mb-3">Experiencia laboral</h2>
+                <article
+                v-for="item in portfolio.experience"
+                :key="item.role + item.company"
+                class="card shadow-sm mb-3"
+                >
+                <div class="card-body">
+                    <h3 class="h5 mb-1">{{ item.role }}</h3>
+                    <p class="text-body-secondary mb-2">{{ item.company }} • {{ item.period }}</p>
+                    <ul class="mb-0">
+                        <li v-for="achievement in item.achievements" :key="achievement">{{ achievement }}</li>
+                    </ul><br>
+                    <div v-if="item.subRoles?.length" class="subroles-box mb-3">
+                        <p class="subroles-title mb-2">Crecimiento en la posición</p>
+                        <ul class="subroles-list mb-0">
+                            <li v-for="subRole in item.subRoles" :key="subRole.title + subRole.period">
+                                <span class="subroles-role">{{ subRole.title }}</span>
+                                <span class="subroles-period">{{ subRole.period }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                </article>
+            </section>
+
+            <section id="certificaciones" class="section-offset mt-4 mt-md-5">
+                <h2 class="h3 mb-3">Certificaciones</h2>
+                <div class="row g-3">
+                <div v-for="item in portfolio.certifications" :key="item.name" class="col-12 col-md-6">
+                    <article class="card h-100 shadow-sm cert-card" :style="getCertificationCardStyle(item.issuer)">
+                    <div class="card-body">
+                    <h3 class="h6 mb-1 d-flex align-items-center gap-2">
+                        <span class="cert-icon" aria-hidden="true">
+                        <img v-if="isIconUrl(item.icon)" :src="item.icon" :alt="item.issuer" class="cert-icon-img">
+                        <span v-else>{{ item.icon }}</span>
+                        </span>
+                        <span>{{ item.name }}</span>
+                    </h3>
+                        <p class="text-body-secondary mb-0">{{ item.issuer }} • {{ item.year }}</p>
+                    </div>
+                    </article>
+                </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</template>
+
+<style scoped>
+:global(html) {
+  scroll-behavior: smooth;
+}
+
+.tech-page {
+  background-color: #FFFFFF;
+  color: #3E5C76;
+}
+
+.tech-header {
+  background-color: #F0F4F8;
+  border-color: rgba(62, 92, 118, 0.28) !important;
+}
+
+.tech-header :deep(.text-body),
+.tech-header :deep(.fw-semibold),
+.tech-header :deep(.text-body-secondary) {
+  color: #0D3B66 !important;
+}
+
+.tech-page :deep(.text-body),
+.tech-page :deep(.fw-semibold),
+.tech-page :deep(h1),
+.tech-page :deep(h2),
+.tech-page :deep(h3) {
+  color: #0D3B66 !important;
+}
+
+.tech-page :deep(.text-body-secondary) {
+  color: #3E5C76 !important;
+}
+
+.logo {
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1px solid #0D3B66;
+  background-color: #F0F4F8;
+  color: #0D3B66;
+}
+
+.card {
+  background-color: #F0F4F8;
+  border-color: rgba(62, 92, 118, 0.24);
+}
+
+.prompt-box {
+  background: #FFFFFF;
+  border: 1px solid rgba(62, 92, 118, 0.24);
+  border-left: 4px solid #EE964B;
+  border-radius: 0.65rem;
+  padding: 0.9rem 1rem;
+}
+
+.conoceme-card {
+  background-color: #F0F4F8;
+  border-color: rgba(62, 92, 118, 0.24);
+}
+
+.conoceme-section {
+  background-color: #F0F4F8;
+  border: 1px solid rgba(62, 92, 118, 0.24);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.about-item {
+  padding: 1rem;
+  border-radius: 0.65rem;
+  border-left: 4px solid #EE964B;
+  border-top: 1px solid rgba(62, 92, 118, 0.24);
+  border-right: 1px solid rgba(62, 92, 118, 0.24);
+  border-bottom: 1px solid rgba(62, 92, 118, 0.24);
+  background: #FFFFFF;
+  color: #3E5C76;
+  line-height: 1.7;
+}
+
+.subroles-box {
+  background: #FFFFFF;
+  border: 1px solid rgba(62, 92, 118, 0.24);
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+}
+
+.subroles-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #3E5C76;
+}
+
+.subroles-list {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.subroles-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px dashed rgba(62, 92, 118, 0.28);
+  padding-bottom: 0.25rem;
+}
+
+.subroles-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.subroles-role {
+  font-weight: 600;
+  color: #0D3B66;
+}
+
+.subroles-period {
+  color: #3E5C76;
+  white-space: nowrap;
+}
+
+.cert-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid #d9dde2;
+  font-size: 0.95rem;
+}
+
+.cert-card {
+  background-color: var(--cert-bg);
+  border-color: var(--cert-border);
+}
+
+.cert-card h3,
+.cert-card p {
+  color: var(--cert-text) !important;
+}
+
+.cert-icon-img {
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+}
+
+.tech-page :deep(a) {
+  color: #EE964B;
+}
+
+.btn-outline-dark {
+  border-color: #3E5C76;
+  color: #0D3B66;
+  background-color: #FFFFFF;
+}
+
+.btn-outline-dark:hover,
+.btn-outline-dark:focus {
+  background-color: #F0F4F8;
+  border-color: #0D3B66;
+  color: #0D3B66;
+}
+
+.btn-dark {
+  background-color: #0D3B66;
+  border-color: #0D3B66;
+  color: #FFFFFF !important;
+}
+
+.btn-dark:hover,
+.btn-dark:focus {
+  background-color: #3E5C76;
+  border-color: #3E5C76;
+  color: #FFFFFF !important;
+}
+
+.section-offset {
+  scroll-margin-top: 6rem;
+}
+
+.main-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+</style>
