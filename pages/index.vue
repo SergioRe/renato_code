@@ -15,17 +15,39 @@ const logoText = computed(() => {
   return parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('')
 })
 
-const pagePrompt =
-  'Crea una página personal con Nuxt 3 + Vue 3 + Pinia + Nitro + TypeScript para mostrar perfil, estudios, experiencia, certificaciones y contacto.'
+const pagePromptHtml = `<label style="color: black;">Crea una página web personal profesional utilizando Nuxt 3, Vue 3, Pinia, Nitro y TypeScript. La página debe mostrar Inicio, Conóceme, Contacto, Experiencia Laboral y Certificaciones, cada uno tiene que ser una sección.</label>
+<strong>Incluye:</strong>
+<strong>1. Estructura del proyecto</strong>
+<label style="color: black;">- Layout principal con header, footer y navegación sticky.
+- Rutas separadas: /, /inicio, /conoceme, /contacto, /estudios, /trabajos, /certificaciones.
+- Componentes reutilizables para tarjetas, listas, modales y secciones.
+- Store global con Pinia para gestionar datos del perfil.
+- API interna con Nitro para servir datos en formato JSON (perfil, experiencia, etc.).</label>
+<strong>2. Diseño y UI</strong>
+<label style="color: black;">- Estilo limpio y profesional basado en UI minimalista tech.
+- Paleta de colores moderna: azul petróleo, gris claro y blanco.
+- Soporte para dark mode.
+- Animaciones suaves con Vue transitions y Tailwind.
+- Diseño completamente responsive y mobile-first.</label>
+<strong>3. Funcionalidades</strong>
+<label style="color: black;">- Sección de contacto con validación y envío por API (Nitro).
+- Optimización de imágenes y lazy loading.
+- Carga rápida (SSR + caching con Nitro).</label>
+<strong>4. Código</strong>
+<label style="color: black;">- Componentes y stores escritos en TypeScript.
+- Uso de Composition API.
+- Interfaces para cada modelo (inicio, contacto, conoceme, estudios, trabajos, certificaciones).
+- Documentación clara dentro del código.</label>`
 
 const githubRepositoryUrl = computed(() => {
   return (
     portfolio.contact.find((item) => item.label.toLowerCase() === 'github')?.href ??
-    'https://github.com/tu-usuario/tu-repositorio'
+    'https://github.com/SergioRe/renato_code'
   )
 })
 
 const isMobileMenuOpen = ref(false)
+const isPromptOpen = ref(false)
 
 const scrollToSection = (id: string) => {
   if (id === 'inicio') {
@@ -132,12 +154,23 @@ const getCertificationCardStyle = (issuer: string) => {
                         <div class="d-flex flex-wrap gap-2">
                         <a class="btn btn-dark" href="#conoceme" @click.prevent="scrollToSection('conoceme')">Conóceme</a>
                         <a class="btn btn-outline-dark" href="#contacto" @click.prevent="scrollToSection('contacto')">Contacto</a>
+                        <button
+                          class="btn btn-outline-dark prompt-toggle-btn"
+                          type="button"
+                          :aria-expanded="isPromptOpen"
+                          aria-controls="prompt-panel"
+                          @click="isPromptOpen = !isPromptOpen"
+                        >
+                          <span aria-hidden="true">{{ isPromptOpen ? '−' : '+' }}</span>
+                          Guía de implementación
+                        </button>
                         </div>
-                        <div class="prompt-box mt-4">
-                            <p class="mb-2"><strong>Prompt de esta página:</strong> {{ pagePrompt }}</p>
-                            <p class="mb-0">
+                        <div v-if="isPromptOpen" id="prompt-panel" class="prompt-box mt-4">
+                            <p class="prompt-title mb-2">Prompt de esta página</p>
+                            <div class="prompt-content mb-3" v-html="pagePromptHtml"></div>
+                            <p class="prompt-repo mb-0">
                               <strong>GitHub repositorio:</strong>
-                              <a :href="githubRepositoryUrl" target="_blank" rel="noopener noreferrer">{{ githubRepositoryUrl }}</a>
+                              <a class="prompt-repo-link" :href="githubRepositoryUrl" target="_blank" rel="noopener noreferrer">{{ githubRepositoryUrl }}</a>
                             </p>
                         </div>
                     </div>
@@ -285,6 +318,41 @@ const getCertificationCardStyle = (issuer: string) => {
   padding: 0.9rem 1rem;
 }
 
+.prompt-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0D3B66;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.prompt-content {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: #3E5C76;
+  background: #F0F4F8;
+  border: 1px solid rgba(62, 92, 118, 0.2);
+  border-radius: 0.55rem;
+  padding: 0.85rem 0.9rem;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.prompt-repo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: #3E5C76;
+}
+
+.prompt-repo-link {
+  font-weight: 600;
+}
+
 .conoceme-card {
   background-color: #F0F4F8;
   border-color: rgba(62, 92, 118, 0.24);
@@ -305,7 +373,7 @@ const getCertificationCardStyle = (issuer: string) => {
   border-right: 1px solid rgba(62, 92, 118, 0.24);
   border-bottom: 1px solid rgba(62, 92, 118, 0.24);
   background: #FFFFFF;
-  color: #3E5C76;
+  color: #000000;
   line-height: 1.7;
 }
 
@@ -390,6 +458,10 @@ const getCertificationCardStyle = (issuer: string) => {
   border-color: #3E5C76;
   color: #0D3B66;
   background-color: #FFFFFF;
+}
+
+.prompt-toggle-btn {
+  color: #EE964B;
 }
 
 .btn-outline-dark:hover,

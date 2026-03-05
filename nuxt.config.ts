@@ -3,5 +3,13 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@pinia/nuxt'],
-  css: ['bootstrap/dist/css/bootstrap.min.css']
+  css: ['bootstrap/dist/css/bootstrap.min.css'],
+  app: {
+    head: {
+      title: 'Sergio Renato',
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon-sr.svg' }
+      ]
+    }
+  }
 })
