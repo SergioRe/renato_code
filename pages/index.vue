@@ -1,5 +1,30 @@
 <script setup lang="ts">
 const portfolio = usePortfolioStore()
+const config = useRuntimeConfig()
+const { $analytics } = useNuxtApp()
+
+const pageTitle = computed(() => `${portfolio.personalInfo.fullName} | ${portfolio.personalInfo.title}`)
+const pageDescription = computed(() => portfolio.personalInfo.summary)
+
+useSeoMeta({
+  title: pageTitle,
+  description: pageDescription,
+  ogTitle: pageTitle,
+  ogDescription: pageDescription,
+  ogType: 'website',
+  ogLocale: 'es_PE',
+  twitterCard: 'summary_large_image',
+  twitterTitle: pageTitle,
+  twitterDescription: pageDescription
+})
+
+useHead(() => {
+  const siteUrl = config.public.siteUrl?.trim().replace(/\/$/, '')
+
+  return {
+    link: siteUrl ? [{ rel: 'canonical', href: `${siteUrl}/` }] : []
+  }
+})
 
 const menuItems = [
   { label: 'Inicio', id: 'inicio' },
@@ -48,6 +73,40 @@ const githubRepositoryUrl = computed(() => {
 
 const isMobileMenuOpen = ref(false)
 const isPromptOpen = ref(false)
+
+const trackButtonClick = (section: string, buttonName: string) => {
+  $analytics.trackEvent('button_click', {
+    section,
+    button_name: buttonName
+  })
+}
+
+const handleMenuToggle = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value
+  trackButtonClick('header', isMobileMenuOpen.value ? 'abrir_menu' : 'cerrar_menu')
+}
+
+const handleNavClick = (id: string, label: string) => {
+  trackButtonClick('navegacion', label.toLowerCase().replace(/\s+/g, '_'))
+  scrollToSection(id)
+}
+
+const handlePromptToggle = () => {
+  isPromptOpen.value = !isPromptOpen.value
+  trackButtonClick('inicio', isPromptOpen.value ? 'abrir_guia_implementacion' : 'cerrar_guia_implementacion')
+}
+
+const handleContactClick = (label: string) => {
+  trackButtonClick('contacto', label.toLowerCase())
+}
+
+const handleRepoClick = () => {
+  $analytics.trackEvent('outbound_click', {
+    section: 'inicio',
+    link_name: 'github_repositorio',
+    destination: githubRepositoryUrl.value
+  })
+}
 
 const scrollToSection = (id: string) => {
   if (id === 'inicio') {
@@ -113,7 +172,7 @@ const getCertificationCardStyle = (issuer: string) => {
                     :aria-expanded="isMobileMenuOpen"
                     aria-controls="main-nav"
                     :aria-label="isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'"
-                    @click="isMobileMenuOpen = !isMobileMenuOpen">
+                    @click="handleMenuToggle">
                     {{ isMobileMenuOpen ? 'Cerrar' : 'Menú' }}
                 </button>
 
@@ -123,7 +182,7 @@ const getCertificationCardStyle = (issuer: string) => {
                     :key="`desktop-${item.id}`"
                     :href="`#${item.id}`"
                     class="btn btn-outline-dark"
-                    @click.prevent="scrollToSection(item.id)">
+                    @click.prevent="handleNavClick(item.id, item.label)">
                     {{ item.label }}
                     </a>
                 </nav>
@@ -136,7 +195,7 @@ const getCertificationCardStyle = (issuer: string) => {
                         :key="`menu-${item.id}`"
                         :href="`#${item.id}`"
                       class="btn btn-outline-dark text-start"
-                        @click.prevent="scrollToSection(item.id)">
+                        @click.prevent="handleNavClick(item.id, item.label)">
                         {{ item.label }}
                     </a>
                 </nav>
@@ -152,14 +211,14 @@ const getCertificationCardStyle = (issuer: string) => {
                         <p class="fs-5 text-body-secondary mb-3">{{ portfolio.personalInfo.title }}</p>
                         <p class="mb-4">{{ portfolio.personalInfo.summary }}</p>
                         <div class="d-flex flex-wrap gap-2">
-                        <a class="btn btn-dark" href="#conoceme" @click.prevent="scrollToSection('conoceme')">Conóceme</a>
-                        <a class="btn btn-outline-dark" href="#contacto" @click.prevent="scrollToSection('contacto')">Contacto</a>
+                        <a class="btn btn-dark" href="#conoceme" @click.prevent="handleNavClick('conoceme', 'conoceme_cta')">Conóceme</a>
+                        <a class="btn btn-outline-dark" href="#contacto" @click.prevent="handleNavClick('contacto', 'contacto_cta')">Contacto</a>
                         <button
                           class="btn btn-outline-dark prompt-toggle-btn"
                           type="button"
                           :aria-expanded="isPromptOpen"
                           aria-controls="prompt-panel"
-                          @click="isPromptOpen = !isPromptOpen"
+                          @click="handlePromptToggle"
                         >
                           <span aria-hidden="true">{{ isPromptOpen ? '−' : '+' }}</span>
                           Guía de implementación
@@ -170,7 +229,7 @@ const getCertificationCardStyle = (issuer: string) => {
                             <div class="prompt-content mb-3" v-html="pagePromptHtml"></div>
                             <p class="prompt-repo mb-0">
                               <strong>GitHub repositorio:</strong>
-                              <a class="prompt-repo-link" :href="githubRepositoryUrl" target="_blank" rel="noopener noreferrer">{{ githubRepositoryUrl }}</a>
+                              <a class="prompt-repo-link" :href="githubRepositoryUrl" target="_blank" rel="noopener noreferrer" @click="handleRepoClick">{{ githubRepositoryUrl }}</a>
                             </p>
                         </div>
                     </div>
@@ -180,13 +239,13 @@ const getCertificationCardStyle = (issuer: string) => {
             <section id="conoceme" class="section-offset mt-4 mt-md-5 conoceme-section">
                 <h2 class="h3 mb-3">Conóceme</h2>
                     <p class="about-item mb-3">
-                    Además de mi formación como ingeniero y mi experiencia liderando proyectos tecnológicos, me considero una persona disciplinada, orientada a resultados y con una fuerte motivación por aprender cada día.
+                    Además de mi formación como ingeniero y de la experiencia que he adquirido liderando proyectos tecnológicos, me considero una persona disciplinada, orientada al logro de resultados y con una fuerte motivación por el aprendizaje continuo. Esta actitud me impulsa a mejorar constantemente mis habilidades y a enfrentar nuevos retos profesionales con compromiso y responsabilidad.
                     </p>
                     <p class="about-item mb-3">
-                    En mi vida personal disfruto del deporte, en especial del fútbol. Soy hincha del Real Madrid y, además, me gusta compartir momentos en familia haciendo parrillas los domingos.
+                    En el ámbito personal, disfruto practicar deporte, especialmente el fútbol. Soy aficionado del Real Madrid y valoro mucho los momentos que puedo compartir con mi familia, como las tradicionales parrillas de los domingos, espacios que fortalecen los lazos familiares y permiten disfrutar de tiempo de calidad juntos.
                     </p>
                     <p class="about-item mb-0">
-                    Me identifico con valores como la constancia, el compromiso y la mejora continua. También asesoro en tesis, resolviendo dudas, apoyando en la documentación y orientando en el desarrollo del sistema o solución tecnológica requerida.
+                    Asimismo, me identifico con valores como la constancia, el compromiso y la búsqueda permanente de la mejora continua. Como parte de mi desarrollo profesional, también brindo asesoría en la elaboración de tesis, donde apoyo a los estudiantes resolviendo dudas, colaborando en la organización y redacción de la documentación, y orientando en el desarrollo del sistema o de la solución tecnológica requerida.
                     </p>
             </section>
 
@@ -197,7 +256,7 @@ const getCertificationCardStyle = (issuer: string) => {
                         <article class="card h-100 shadow-sm">
                             <div class="card-body">
                                 <h3 class="h6 mb-2">{{ item.label }}</h3>
-                                <a :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.value }}</a>
+                            <a :href="item.href" target="_blank" rel="noopener noreferrer" @click="handleContactClick(item.label)">{{ item.value }}</a>
                             </div>
                         </article>
                     </div>

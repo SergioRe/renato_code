@@ -4,6 +4,23 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@pinia/nuxt'],
   css: ['bootstrap/dist/css/bootstrap.min.css'],
+  runtimeConfig: {
+    public: {
+      gaMeasurementId:
+        process.env.NUXT_PUBLIC_GA_MEASUREMENT_ID ??
+        process.env.VITE_PUBLIC_GA_MEASUREMENT_ID ??
+        '',
+      siteUrl:
+        process.env.NUXT_PUBLIC_SITE_URL ??
+        process.env.VITE_PUBLIC_SITE_URL ??
+        ''
+    }
+  },
+  nitro: {
+    prerender: {
+      crawlLinks: true
+    }
+  },
   app: {
     head: {
       title: 'Sergio Renato',

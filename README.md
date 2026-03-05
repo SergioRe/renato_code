@@ -46,6 +46,23 @@ npm run build
 npm run preview
 ```
 
+## 📊 SEO + Google Analytics (GA4)
+
+Configura estas variables en un archivo `.env`:
+
+```bash
+NUXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+NUXT_PUBLIC_SITE_URL=https://tu-dominio.com
+```
+
+- `NUXT_PUBLIC_GA_MEASUREMENT_ID`: activa Google Analytics 4.
+- `NUXT_PUBLIC_SITE_URL`: genera el enlace canonical para SEO.
+
+Eventos enviados a GA4 desde la portada:
+
+- `button_click`: clic en menú, navegación, CTA y enlaces de contacto.
+- `outbound_click`: clic al enlace externo del repositorio GitHub.
+
 ## 📝 ¿Dónde editar el contenido?
 
 - Datos del portafolio: `stores/portfolio.ts`

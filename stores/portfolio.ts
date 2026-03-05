@@ -155,7 +155,7 @@ export const usePortfolioStore = defineStore('portfolio', {
         },
         {
             role: 'Desarrollador Backend',
-            company: 'Una Solutions - Innovación & Transformación Digital',
+            company: 'H&O system - SieWeb',
             period: '2015 - 2016',
             achievements: [
                 'Programación de requerimientos.',
@@ -186,8 +186,8 @@ export const usePortfolioStore = defineStore('portfolio', {
         },
         {
             label: 'GitHub',
-            value: 'github.com/SergioRe',
-            href: 'https://github.com/SergioRe'
+            value: 'github.com/SergioRe/renato_code',
+            href: 'https://github.com/SergioRe/renato_code'
         }
     ] as ContactItem[]
   })
