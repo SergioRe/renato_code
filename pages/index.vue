@@ -108,6 +108,21 @@ const handleRepoClick = () => {
   })
 }
 
+const whatsappNumber = '51987336132'
+const whatsappMessage = 'Hola Sergio, vi tu página web y me gustaría contactarte.'
+const whatsappUrl = computed(() => {
+  const text = encodeURIComponent(whatsappMessage)
+  return `https://wa.me/${whatsappNumber}?text=${text}`
+})
+
+const handleWhatsAppClick = () => {
+  $analytics.trackEvent('outbound_click', {
+    section: 'footer',
+    link_name: 'whatsapp_flotante',
+    destination: whatsappUrl.value
+  })
+}
+
 const scrollToSection = (id: string) => {
   if (id === 'inicio') {
     window.history.replaceState(null, '', '#inicio')
@@ -320,6 +335,19 @@ const getCertificationCardStyle = (issuer: string) => {
                 </div>
             </section>
         </div>
+
+        <a
+          class="whatsapp-float"
+          :href="whatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Contactar por WhatsApp"
+          title="Escríbeme por WhatsApp"
+          @click="handleWhatsAppClick"
+        >
+          <span class="whatsapp-icon" aria-hidden="true">💬</span>
+          <span class="whatsapp-text">WhatsApp</span>
+        </a>
     </main>
 </template>
 
@@ -551,5 +579,49 @@ const getCertificationCardStyle = (issuer: string) => {
   position: sticky;
   top: 0;
   z-index: 1020;
+}
+
+.whatsapp-float {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1030;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #25D366;
+  background: #25D366;
+  color: #FFFFFF !important;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(37, 211, 102, 0.35);
+}
+
+.whatsapp-float:hover,
+.whatsapp-float:focus {
+  background: #1ebe5d;
+  border-color: #1ebe5d;
+  color: #FFFFFF !important;
+}
+
+.whatsapp-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.whatsapp-text {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 576px) {
+  .whatsapp-text {
+    display: none;
+  }
+
+  .whatsapp-float {
+    padding: 0.7rem;
+  }
 }
 </style>

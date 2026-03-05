@@ -30,8 +30,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   window.dataLayer = window.dataLayer || []
 
-  window.gtag = window.gtag || function gtag() {
-    window.dataLayer.push(arguments as unknown as never)
+  window.gtag = window.gtag || function gtag(...args: unknown[]) {
+    window.dataLayer.push(args)
   }
 
   const scriptId = 'ga4-script'
