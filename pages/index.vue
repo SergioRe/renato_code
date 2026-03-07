@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import { getApps, initializeApp } from 'firebase/app'
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithPopup,
+  type Auth
+} from 'firebase/auth'
+
 const portfolio = usePortfolioStore()
 const config = useRuntimeConfig()
 const { $analytics } = useNuxtApp()
@@ -73,6 +85,111 @@ const githubRepositoryUrl = computed(() => {
 
 const isMobileMenuOpen = ref(false)
 const isPromptOpen = ref(false)
+const authUserName = ref('')
+const authError = ref('')
+const isAuthLoading = ref(false)
+const isAuthResolved = ref(false)
+const firebaseAuth = ref<Auth | null>(null)
+const authUserNameStorageKey = 'portfolio_auth_user_name'
+let removeAuthListener: (() => void) | null = null
+
+const firebaseReady = computed(() => {
+  return Boolean(
+    config.public.firebaseApiKey &&
+    config.public.firebaseAuthDomain &&
+    config.public.firebaseProjectId &&
+    config.public.firebaseAppId
+  )
+})
+
+const initializeFirebaseAuth = async () => {
+  if (!firebaseReady.value) {
+    authError.value = 'Configura las credenciales de Firebase para activar el inicio de sesión con Google.'
+    isAuthResolved.value = true
+    return
+  }
+
+  if (process.client) {
+    const cachedUserName = window.localStorage.getItem(authUserNameStorageKey)
+    if (cachedUserName) {
+      authUserName.value = cachedUserName
+    }
+  }
+
+  const app =
+    getApps()[0] ??
+    initializeApp({
+      apiKey: config.public.firebaseApiKey,
+      authDomain: config.public.firebaseAuthDomain,
+      projectId: config.public.firebaseProjectId,
+      appId: config.public.firebaseAppId
+    })
+
+  firebaseAuth.value = getAuth(app)
+
+  try {
+    await setPersistence(firebaseAuth.value, browserLocalPersistence)
+  } catch (error) {
+    try {
+      await setPersistence(firebaseAuth.value, browserSessionPersistence)
+    } catch {
+      const message = error instanceof Error ? error.message : 'No se pudo configurar la persistencia de sesión.'
+      authError.value = message
+    }
+  }
+
+  removeAuthListener?.()
+  removeAuthListener = onAuthStateChanged(firebaseAuth.value, (user) => {
+    authUserName.value = user?.displayName || user?.email?.split('@')[0] || ''
+    if (process.client) {
+      if (authUserName.value) {
+        window.localStorage.setItem(authUserNameStorageKey, authUserName.value)
+      } else {
+        window.localStorage.removeItem(authUserNameStorageKey)
+      }
+    }
+    isAuthResolved.value = true
+  })
+}
+
+onMounted(() => {
+  void initializeFirebaseAuth()
+})
+
+onBeforeUnmount(() => {
+  removeAuthListener?.()
+  removeAuthListener = null
+})
+
+const handleGoogleLogin = async () => {
+  if (!firebaseAuth.value) {
+    authError.value = 'No se pudo inicializar Firebase Auth. Revisa tus variables de entorno.'
+    return
+  }
+
+  authError.value = ''
+  isAuthLoading.value = true
+
+  try {
+    const provider = new GoogleAuthProvider()
+    const credentials = await signInWithPopup(firebaseAuth.value, provider)
+    const user = credentials.user
+    authUserName.value = user.displayName || user.email?.split('@')[0] || ''
+    if (process.client && authUserName.value) {
+      window.localStorage.setItem(authUserNameStorageKey, authUserName.value)
+    }
+
+    $analytics.trackEvent('login_google_success', {
+      section: 'inicio',
+      method: 'google'
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'No se pudo iniciar sesión con Google.'
+    authError.value = message
+  } finally {
+    isAuthLoading.value = false
+  }
+}
 
 const trackButtonClick = (section: string, buttonName: string) => {
   $analytics.trackEvent('button_click', {
@@ -238,7 +355,25 @@ const getCertificationCardStyle = (issuer: string) => {
                           <span aria-hidden="true">{{ isPromptOpen ? '−' : '+' }}</span>
                           Guía de implementación
                         </button>
+                        <button
+                          class="btn btn-outline-dark"
+                          type="button"
+                          :disabled="isAuthLoading || !firebaseReady"
+                          @click="handleGoogleLogin"
+                        >
+                          {{ isAuthLoading ? 'Conectando...' : 'Iniciar sesión con Google' }}
+                        </button>
                         </div>
+                        <p v-if="authUserName" class="mt-3 mb-0 fw-semibold">
+                          Bienvenido {{ authUserName }}
+                        </p>
+                        <p v-else-if="firebaseReady && !isAuthResolved" class="mt-3 mb-0 text-body-secondary small">
+                          Restaurando sesión...
+                        </p>
+                        <p v-else-if="!firebaseReady" class="mt-3 mb-0 text-body-secondary small">
+                          Configura Firebase para habilitar el inicio de sesión.
+                        </p>
+                        <p v-if="authError" class="mt-2 mb-0 text-danger small">{{ authError }}</p>
                         <div v-if="isPromptOpen" id="prompt-panel" class="prompt-box mt-4">
                             <p class="prompt-title mb-2">Prompt de esta página</p>
                             <div class="prompt-content mb-3" v-html="pagePromptHtml"></div>
