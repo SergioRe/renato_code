@@ -186,8 +186,8 @@ export const usePortfolioStore = defineStore('portfolio', {
         },
         {
             label: 'GitHub',
-            value: 'github.com/SergioRe/renato_code',
-            href: 'https://github.com/SergioRe/renato_code'
+            value: 'github.com/SergioRe',
+            href: 'https://github.com/SergioRe'
         }
     ] as ContactItem[]
   })
