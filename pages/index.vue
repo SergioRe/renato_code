@@ -7,9 +7,12 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   setPersistence,
+  signOut,
   signInWithPopup,
-  type Auth
+  type Auth,
+  type User
 } from 'firebase/auth'
+import { doc, getDoc, getFirestore, serverTimestamp, setDoc, type Firestore } from 'firebase/firestore'
 
 const portfolio = usePortfolioStore()
 const config = useRuntimeConfig()
@@ -90,6 +93,7 @@ const authError = ref('')
 const isAuthLoading = ref(false)
 const isAuthResolved = ref(false)
 const firebaseAuth = ref<Auth | null>(null)
+const firebaseDb = ref<Firestore | null>(null)
 const authUserNameStorageKey = 'portfolio_auth_user_name'
 let removeAuthListener: (() => void) | null = null
 
@@ -126,6 +130,7 @@ const initializeFirebaseAuth = async () => {
     })
 
   firebaseAuth.value = getAuth(app)
+  firebaseDb.value = getFirestore(app)
 
   try {
     await setPersistence(firebaseAuth.value, browserLocalPersistence)
@@ -150,6 +155,38 @@ const initializeFirebaseAuth = async () => {
     }
     isAuthResolved.value = true
   })
+}
+
+const syncUserInFirestore = async (user: User) => {
+  if (!firebaseDb.value) {
+    return
+  }
+
+  const userRef = doc(firebaseDb.value, 'usuarios', user.uid)
+  const userSnapshot = await getDoc(userRef)
+
+  const userData = {
+    uid: user.uid,
+    displayName: user.displayName ?? '',
+    email: user.email ?? '',
+    photoURL: user.photoURL ?? '',
+    providerId: user.providerData[0]?.providerId ?? 'google.com',
+    lastLoginAt: serverTimestamp()
+  }
+
+  if (userSnapshot.exists()) {
+    await setDoc(userRef, userData, { merge: true })
+    return
+  }
+
+  await setDoc(
+    userRef,
+    {
+      ...userData,
+      createdAt: serverTimestamp()
+    },
+    { merge: true }
+  )
 }
 
 onMounted(() => {
@@ -179,6 +216,13 @@ const handleGoogleLogin = async () => {
       window.localStorage.setItem(authUserNameStorageKey, authUserName.value)
     }
 
+    try {
+      await syncUserInFirestore(user)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'No se pudo guardar el usuario en Firestore.'
+      authError.value = `Sesión iniciada, pero falló el guardado en Firestore: ${message}`
+    }
+
     $analytics.trackEvent('login_google_success', {
       section: 'inicio',
       method: 'google'
@@ -188,6 +232,32 @@ const handleGoogleLogin = async () => {
     authError.value = message
   } finally {
     isAuthLoading.value = false
+  }
+}
+
+const handleLogout = async () => {
+  if (!firebaseAuth.value) {
+    authError.value = 'No se pudo cerrar sesión porque Firebase Auth no está disponible.'
+    return
+  }
+
+  authError.value = ''
+
+  try {
+    await signOut(firebaseAuth.value)
+    authUserName.value = ''
+
+    if (process.client) {
+      window.localStorage.removeItem(authUserNameStorageKey)
+    }
+
+    $analytics.trackEvent('logout_success', {
+      section: 'inicio',
+      method: 'google'
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'No se pudo cerrar sesión.'
+    authError.value = message
   }
 }
 
@@ -361,12 +431,24 @@ const getCertificationCardStyle = (issuer: string) => {
                           :disabled="isAuthLoading || !firebaseReady"
                           @click="handleGoogleLogin"
                         >
+                          <span aria-hidden="true" class="me-1 d-inline-flex align-items-center">
+                            <svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Google">
+                              <path fill="#EA4335" d="M12 10.2v4.09h5.72c-.25 1.31-.99 2.42-2.04 3.17l3.3 2.56c1.92-1.77 3.02-4.38 3.02-7.49 0-.75-.07-1.47-.19-2.17H12z"/>
+                              <path fill="#4285F4" d="M12 22c2.73 0 5.02-.9 6.69-2.45l-3.3-2.56c-.92.62-2.1.99-3.39.99-2.61 0-4.83-1.76-5.62-4.13H2.97v2.6A10.08 10.08 0 0012 22z"/>
+                              <path fill="#FBBC05" d="M6.38 13.85A6.06 6.06 0 016.03 12c0-.64.12-1.26.35-1.85V7.55H2.97A10 10 0 002 12c0 1.61.38 3.13.97 4.45l3.41-2.6z"/>
+                              <path fill="#34A853" d="M12 6.02c1.49 0 2.83.51 3.88 1.52l2.92-2.92C17 2.99 14.72 2 12 2A10.08 10.08 0 002.97 7.55l3.41 2.6C7.17 7.78 9.39 6.02 12 6.02z"/>
+                            </svg>
+                          </span>
                           {{ isAuthLoading ? 'Conectando...' : 'Iniciar sesión con Google' }}
                         </button>
                         </div>
-                        <p v-if="authUserName" class="mt-3 mb-0 fw-semibold">
-                          Bienvenido {{ authUserName }}
-                        </p>
+                        <div v-if="authUserName" class="mt-3 d-flex flex-wrap align-items-center gap-2">
+                          <p class="mb-0 fw-semibold">Bienvenido {{ authUserName }}</p>
+                          <button class="btn btn-sm btn-outline-dark" type="button" @click="handleLogout">
+                            <span aria-hidden="true">🔒</span>
+                            Cerrar sesión
+                          </button>
+                        </div>
                         <p v-else-if="firebaseReady && !isAuthResolved" class="mt-3 mb-0 text-body-secondary small">
                           Restaurando sesión...
                         </p>
@@ -573,6 +655,10 @@ const getCertificationCardStyle = (issuer: string) => {
 
 .prompt-repo-link {
   font-weight: 600;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .conoceme-card {
@@ -751,6 +837,14 @@ const getCertificationCardStyle = (issuer: string) => {
 }
 
 @media (max-width: 576px) {
+  .prompt-repo {
+    align-items: flex-start;
+  }
+
+  .prompt-repo-link {
+    width: 100%;
+  }
+
   .whatsapp-text {
     display: none;
   }
