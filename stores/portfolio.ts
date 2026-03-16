@@ -33,22 +33,22 @@ export const usePortfolioStore = defineStore('portfolio', {
   state: () => ({
     personalInfo: {
         fullName: 'Sergio Renato Mendoza Pisconte',
-        title: 'Ingeniero de Sistema',
+        title: 'Software Engineering Leader | Ingeniero de Sistemas',
         summary:
-            'Me desempeño como Software Engineer, liderando equipos ágiles de alto rendimiento, gestionando proyectos tecnológicos desde la planificación hasta el despliegue en producción.'
+            'Ingeniero de Sistemas con sólida trayectoria como Software Engineer, especializado en la dirección de equipos ágiles de alto rendimiento. Mi enfoque profesional se centra en la gestión integral del Ciclo de Vida de Desarrollo del Software (SDLC), desde la planificación estratégica y arquitectura hasta el despliegue exitoso en entornos de producción.'
     },
     education: [
         {
             title: 'Ingeniería de Sistemas',
             institution: 'Universidad Autónoma del Perú',
             period: '2011 - 2016',
-            description: 'Formación sólida en desarrollo de software, arquitectura de sistemas y administración de bases de datos. La carrera incluyó formación humana, investigación formativa, ciberseguridad y protección de sistemas, además de cursos orientados a la transformación digital y al diseño de soluciones tecnológicas. También adquirí habilidades en desarrollo e implementación de sistemas de información, fortaleciendo mi perfil técnico y profesional.'
+            description: '<b>- Arquitectura y Desarrollo:</b><br>Sólida base técnica en el diseño de arquitecturas de software, ingeniería de sistemas y administración avanzada de infraestructuras de datos.<br><b>- Ciberseguridad y Transformación:</b><br>Especialización en la protección de activos digitales, seguridad de la información y el diseño de soluciones alineadas a procesos de transformación digital.<br><b>- Visión Metodológica:</b><br>Capacidad analítica aplicada a la investigación formativa y al desarrollo de sistemas de información escalables, garantizando la eficiencia operativa y el rigor técnico.'
         },
         {
             title: 'Maestría en Project Management',
             institution: 'Universidad Tecnológica del Perú',
             period: '2023 - 2025',
-            description: 'Formación orientada a la dirección y gestión de proyectos bajo las buenas prácticas del PMI, con un enfoque global y alineado con estándares internacionales. El programa está acreditado por el Global Accreditation Center (GAC) del PMI y ofrece preparación para la certificación PMP. Desarrollé competencias en planificación, liderazgo de equipos, control del alcance, gestión de recursos, calidad y riesgos, aplicables a proyectos empresariales, tecnológicos, públicos, privados y de innovación.'
+            description: '<b>- Gestión bajo Estándares PMI:</b><br>Formación enfocada en la dirección de proyectos siguiendo las normas internacionales del PMI y preparación para la certificación PMP.<br><b>- Control Integral de Proyectos:</b><br>Especialización en planificación, manejo de presupuestos, control de calidad y gestión de riesgos para asegurar que los proyectos se cumplan a tiempo.<br><b>- Liderazgo y Resultados:</b><br>Capacidad para guiar equipos de trabajo y gestionar proyectos tecnológicos y de innovación, tanto en el sector público como en el privado.'
         }
     ] as EducationItem[],
     certifications: [

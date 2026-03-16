@@ -53,15 +53,10 @@ Configura estas variables en un archivo `.env`:
 ```bash
 NUXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 NUXT_PUBLIC_SITE_URL=https://tu-dominio.com
-NUXT_PUBLIC_FIREBASE_API_KEY=tu_api_key
-NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN=tu-proyecto.firebaseapp.com
-NUXT_PUBLIC_FIREBASE_PROJECT_ID=tu-proyecto
-NUXT_PUBLIC_FIREBASE_APP_ID=tu_app_id
 ```
 
 - `NUXT_PUBLIC_GA_MEASUREMENT_ID`: activa Google Analytics 4.
 - `NUXT_PUBLIC_SITE_URL`: genera el enlace canonical para SEO.
-- `NUXT_PUBLIC_FIREBASE_*`: habilita el login con Google en la portada.
 
 Eventos enviados a GA4 desde la portada:
 

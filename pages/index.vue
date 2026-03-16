@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
-
 const portfolio = usePortfolioStore()
 const config = useRuntimeConfig()
 const { $analytics } = useNuxtApp()
@@ -72,27 +70,6 @@ const githubRepositoryUrl = computed(() => {
 
 const isMobileMenuOpen = ref(false)
 const isPromptOpen = ref(false)
-const { authUserName, authError, isAuthLoading, isAuthResolved, firebaseReady, loginWithGoogle, logout } = useFirebaseAuth()
-
-const handleGoogleLogin = async () => {
-  const didLogin = await loginWithGoogle()
-  if (didLogin) {
-    $analytics.trackEvent('login_google_success', {
-      section: 'inicio',
-      method: 'google'
-    })
-  }
-}
-
-const handleLogout = async () => {
-  const didLogout = await logout()
-  if (didLogout) {
-    $analytics.trackEvent('logout_success', {
-      section: 'inicio',
-      method: 'google'
-    })
-  }
-}
 
 const trackButtonClick = (section: string, buttonName: string) => {
   $analytics.trackEvent('button_click', {
@@ -208,7 +185,18 @@ const getCertificationCardStyle = (issuer: string) => {
                     aria-controls="main-nav"
                     :aria-label="isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'"
                     @click="handleMenuToggle">
-                    {{ isMobileMenuOpen ? 'Cerrar' : 'Menú' }}
+                    <span v-if="isMobileMenuOpen" class="d-inline-flex align-items-center gap-1">
+                      <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                        <path fill="currentColor" d="M3.22 3.22a.75.75 0 0 1 1.06 0L8 6.94l3.72-3.72a.75.75 0 1 1 1.06 1.06L9.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L8 9.06l-3.72 3.72a.75.75 0 0 1-1.06-1.06L6.94 8 3.22 4.28a.75.75 0 0 1 0-1.06z"/>
+                      </svg>
+                      Cerrar
+                    </span>
+                    <span v-else class="d-inline-flex align-items-center gap-1">
+                      <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                        <path fill="currentColor" d="M2.25 4a.75.75 0 0 1 .75-.75h10a.75.75 0 0 1 0 1.5H3A.75.75 0 0 1 2.25 4zm0 4a.75.75 0 0 1 .75-.75h10a.75.75 0 0 1 0 1.5H3A.75.75 0 0 1 2.25 8zm0 4a.75.75 0 0 1 .75-.75h10a.75.75 0 0 1 0 1.5H3a.75.75 0 0 1-.75-.75z"/>
+                      </svg>
+                      Menú
+                    </span>
                 </button>
 
                 <nav aria-label="Navegación principal" class="d-none d-md-flex flex-wrap gap-2">
@@ -258,37 +246,7 @@ const getCertificationCardStyle = (issuer: string) => {
                           <span aria-hidden="true">{{ isPromptOpen ? '−' : '+' }}</span>
                           Guía de implementación
                         </button>
-                        <button
-                          class="btn btn-outline-dark"
-                          type="button"
-                          :disabled="isAuthLoading || !firebaseReady"
-                          @click="handleGoogleLogin"
-                        >
-                          <span aria-hidden="true" class="me-1 d-inline-flex align-items-center">
-                            <svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Google">
-                              <path fill="#EA4335" d="M12 10.2v4.09h5.72c-.25 1.31-.99 2.42-2.04 3.17l3.3 2.56c1.92-1.77 3.02-4.38 3.02-7.49 0-.75-.07-1.47-.19-2.17H12z"/>
-                              <path fill="#4285F4" d="M12 22c2.73 0 5.02-.9 6.69-2.45l-3.3-2.56c-.92.62-2.1.99-3.39.99-2.61 0-4.83-1.76-5.62-4.13H2.97v2.6A10.08 10.08 0 0012 22z"/>
-                              <path fill="#FBBC05" d="M6.38 13.85A6.06 6.06 0 016.03 12c0-.64.12-1.26.35-1.85V7.55H2.97A10 10 0 002 12c0 1.61.38 3.13.97 4.45l3.41-2.6z"/>
-                              <path fill="#34A853" d="M12 6.02c1.49 0 2.83.51 3.88 1.52l2.92-2.92C17 2.99 14.72 2 12 2A10.08 10.08 0 002.97 7.55l3.41 2.6C7.17 7.78 9.39 6.02 12 6.02z"/>
-                            </svg>
-                          </span>
-                          {{ isAuthLoading ? 'Conectando...' : 'Iniciar sesión con Google' }}
-                        </button>
                         </div>
-                        <div v-if="authUserName" class="mt-3 d-flex flex-wrap align-items-center gap-2">
-                          <p class="mb-0 fw-semibold">Bienvenido {{ authUserName }}</p>
-                          <button class="btn btn-sm btn-outline-dark" type="button" @click="handleLogout">
-                            <span aria-hidden="true">🔒</span>
-                            Cerrar sesión
-                          </button>
-                        </div>
-                        <p v-else-if="firebaseReady && !isAuthResolved" class="mt-3 mb-0 text-body-secondary small">
-                          Restaurando sesión...
-                        </p>
-                        <p v-else-if="!firebaseReady" class="mt-3 mb-0 text-body-secondary small">
-                          Configura Firebase para habilitar el inicio de sesión.
-                        </p>
-                        <p v-if="authError" class="mt-2 mb-0 text-danger small">{{ authError }}</p>
                         <div v-if="isPromptOpen" id="prompt-panel" class="prompt-box mt-4">
                             <p class="prompt-title mb-2">Prompt de esta página</p>
                             <div class="prompt-content mb-3" v-html="pagePromptHtml"></div>
@@ -304,13 +262,19 @@ const getCertificationCardStyle = (issuer: string) => {
             <section id="conoceme" class="section-offset mt-4 mt-md-5 conoceme-section">
                 <h2 class="h3 mb-3">Conóceme</h2>
                     <p class="about-item mb-3">
-                    Además de mi formación como ingeniero y de la experiencia que he adquirido liderando proyectos tecnológicos, me considero una persona disciplinada, orientada al logro de resultados y con una fuerte motivación por el aprendizaje continuo. Esta actitud me impulsa a mejorar constantemente mis habilidades y a enfrentar nuevos retos profesionales con compromiso y responsabilidad.
+                    <b>Ingeniería con Visión Estratégica</b><br>
+                    Más allá de la arquitectura técnica, mi trayectoria profesional se ha consolidado sobre los siguientes pilares: <b>compromiso, disciplina, orientación a resultados y una evolución constante</b>. Para mí, la ingeniería trasciende lo técnico; es la capacidad de convertir problemas críticos en ventajas competitivas, garantizando siempre la excelencia y un impacto real en la organización.
                     </p>
                     <p class="about-item mb-3">
-                    En el ámbito personal, disfruto practicar deporte, especialmente el fútbol. Soy aficionado del Real Madrid y valoro mucho los momentos que puedo compartir con mi familia, como las tradicionales parrillas de los domingos, espacios que fortalecen los lazos familiares y permiten disfrutar de tiempo de calidad juntos.
+                      <b>El Equilibrio detrás de la Estrategia</b><br>
+                      Mi metodología de trabajo no se detiene en lo técnico; se sustenta en un sistema de valores que garantiza la continuidad del éxito:<br>
+                      <b>Disciplina y Alto Rendimiento:</b>Transfiero la disciplina y la constancia desarrollados en el deporte de fondo a la gestión de proyectos críticos y procesos complejos.<br>
+                      <b>Resiliencia Aplicada:</b>Capacidad analítica y dominio propio para liderar soluciones efectivas ante entornos organizacionales de alta exigencia.<br>
+                      <b>Soporte Humano:</b>Sinergia entre la excelencia profesional y la solidez familiar como motor de ética y renovación. Considero la estabilidad personal como el eje fundamental para un liderazgo coherente, íntegro y de alto impacto.
                     </p>
                     <p class="about-item mb-0">
-                    Asimismo, me identifico con valores como la constancia, el compromiso y la búsqueda permanente de la mejora continua. Como parte de mi desarrollo profesional, también brindo asesoría en la elaboración de tesis, donde apoyo a los estudiantes resolviendo dudas, colaborando en la organización y redacción de la documentación, y orientando en el desarrollo del sistema o de la solución tecnológica requerida.
+                      <b>Compromiso con la Formación</b><br>
+                      Como parte de mi propósito de contribuir al crecimiento de la comunidad tecnológica, me desempeño como <b>Asesor especializado en Proyectos de Tesis</b>. En este rol, guío a futuros ingenieros en la estructuración metodológica, la redacción técnica y el desarrollo de soluciones de software solventes , asegurando que sus proyectos cumplan con los más altos estándares de calidad académica y profesional.
                     </p>
             </section>
 
@@ -334,7 +298,7 @@ const getCertificationCardStyle = (issuer: string) => {
                 <div class="card-body">
                     <h3 class="h5 mb-1">{{ item.title }}</h3>
                     <p class="text-body-secondary mb-2">{{ item.institution }} • {{ item.period }}</p>
-                    <p class="mb-0">{{ item.description }}</p>
+                  <p class="mb-0" v-html="item.description"></p>
                 </div>
                 </article>
             </section>
@@ -395,8 +359,12 @@ const getCertificationCardStyle = (issuer: string) => {
           title="Escríbeme por WhatsApp"
           @click="handleWhatsAppClick"
         >
-          <span class="whatsapp-icon" aria-hidden="true">💬</span>
-          <span class="whatsapp-text">WhatsApp</span>
+          <span class="whatsapp-icon" aria-hidden="true">
+            <svg class="whatsapp-icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WhatsApp">
+              <path fill="currentColor" d="M19.11 17.21c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.85 1.06-.16.18-.31.2-.58.07-.27-.14-1.14-.42-2.17-1.34-.8-.71-1.34-1.58-1.5-1.85-.16-.27-.02-.42.12-.56.12-.12.27-.31.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.14-.61-1.48-.84-2.02-.22-.53-.45-.46-.61-.47l-.52-.01c-.18 0-.47.07-.72.34-.25.27-.95.93-.95 2.27s.97 2.64 1.11 2.82c.13.18 1.9 2.9 4.6 4.06.64.28 1.14.44 1.53.56.64.2 1.22.17 1.68.1.51-.08 1.6-.65 1.82-1.27.22-.62.22-1.15.16-1.27-.07-.12-.25-.2-.52-.34z"/>
+              <path fill="currentColor" d="M16.02 3.2c-7.08 0-12.82 5.74-12.82 12.82 0 2.25.58 4.44 1.68 6.38L3 29l6.78-1.77a12.76 12.76 0 006.24 1.59h.01c7.08 0 12.82-5.74 12.82-12.82S23.1 3.2 16.02 3.2zm0 23.48h-.01c-1.93 0-3.82-.52-5.48-1.5l-.39-.23-4.02 1.05 1.07-3.92-.25-.4a10.64 10.64 0 01-1.63-5.68c0-5.89 4.81-10.7 10.72-10.7 2.86 0 5.55 1.11 7.57 3.14a10.64 10.64 0 013.13 7.56c0 5.91-4.81 10.72-10.71 10.72z"/>
+            </svg>
+          </span>
         </a>
     </main>
 </template>
@@ -642,8 +610,10 @@ const getCertificationCardStyle = (issuer: string) => {
   z-index: 1030;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.6rem 0.8rem;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid #25D366;
   background: #25D366;
@@ -660,13 +630,18 @@ const getCertificationCardStyle = (issuer: string) => {
 }
 
 .whatsapp-icon {
-  font-size: 1rem;
-  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
 }
 
-.whatsapp-text {
-  font-weight: 600;
-  font-size: 0.9rem;
+.whatsapp-icon-svg {
+  width: 2rem;
+  height: 2rem;
+  display: block;
 }
 
 @media (max-width: 576px) {
@@ -678,12 +653,9 @@ const getCertificationCardStyle = (issuer: string) => {
     width: 100%;
   }
 
-  .whatsapp-text {
-    display: none;
-  }
-
   .whatsapp-float {
-    padding: 0.7rem;
+    width: 3.25rem;
+    height: 3.25rem;
   }
 }
 </style>
